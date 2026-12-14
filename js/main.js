@@ -1,6 +1,10 @@
+
+// ======================================
+// 1. IMPORTER LES FONCTIONS
+// ======================================
+
 import {
     getCreatures,
-    getCreature,
     createCreature,
     updateCreature,
     deleteCreature
@@ -8,185 +12,337 @@ import {
 
 import {
     showCreatures,
-    showLoading,
-    showMessage,
-    clearMessage,
     showDetail,
     closeDetail,
+    showMessage,
     getFormData,
     fillForm,
     resetForm,
-    showFormErrors,
-    setFormSubmitting,
     setEditMode
 } from "./ui.js";
 
 
-
+// ======================================
+// 2. ELEMENTS HTML
+// ======================================
 
 const form = document.querySelector("#creature-form");
+
 const searchInput = document.querySelector("#search");
-const filterButtons = document.querySelectorAll("#filterButtons [data-type]");
-const closeButton = document.querySelector("#closeDetail");
+
+const filterButtons = document.querySelectorAll(
+    "#filterButtons [data-type]"
+);
+
 const sortSelect = document.querySelector("#sort");
 
-let typeActuel = getSavedFilter();
-let rechercheActuelle = "";
+const closeButton = document.querySelector("#closeDetail");
+
+
+// ======================================
+// 3. VARIABLES
+// ======================================
+
+let creatures = [];
+
+let recherche = "";
+
+let typeActuel = "all";
+
 let triActuel = "id";
+
 let ordreActuel = "asc";
 
-// Recharge la grille en gardant le filtre, la recherche et le tri.
+
+// ======================================
+// 4. CHARGER LES POKEMONS
+// ======================================
+
 async function chargerCreatures() {
-    showLoading();
-    clearMessage();
 
     try {
-        const params = {
-            type: typeActuel,
-            q: rechercheActuelle,
-            sort: triActuel,
-            order: ordreActuel
-        };
 
-        const creatures = await getCreatures(params);
-        showCreatures(creatures, ouvrirDetail);
+        creatures = await getCreatures();
+
+        afficherCreatures();
+
     } catch (error) {
-        console.error(error);
-        showMessage("Impossible de charger les créatures. Vérifie que JSON Server fonctionne.", "error");
-    }
-}
 
-async function ouvrirDetail(id) {
-    closeDetail();
-    showMessage("Chargement de la fiche…");
+        console.log(error);
 
-    try {
-        const creature = await getCreature(id);
-
-        showDetail(creature, {
-            onEdit: commencerModification,
-            onDelete: supprimerCreature
-        });
-
-        clearMessage();
-    } catch (error) {
-        console.error(error);
         showMessage(
-            error.message.includes("404")
-                ? "Créature introuvable."
-                : "Impossible de charger cette créature.",
+            "Impossible de charger les Pokémon. Vérifie JSON Server.",
             "error"
         );
     }
 }
 
-function commencerModification(creature) {
-    fillForm(creature);
-    setEditMode(creature.id);
-    showMessage("Tu peux modifier les champs puis enregistrer.", "info");
+
+// ======================================
+// 5. AFFICHER AVEC RECHERCHE ET FILTRE
+// ======================================
+
+function afficherCreatures() {
+
+    let resultat = [...creatures];
+
+    // Recherche par nom
+    if (recherche !== "") {
+
+        resultat = resultat.filter((pokemon) =>
+            pokemon.name.toLowerCase().includes(recherche.toLowerCase())
+        );
+    }
+
+    // Filtrer par type
+    if (typeActuel !== "all") {
+
+        resultat = resultat.filter((pokemon) =>
+            pokemon.type.toLowerCase() === typeActuel.toLowerCase()
+        );
+    }
+
+    // Trier les Pokémon
+    resultat.sort((a, b) => {
+
+        if (triActuel === "name") {
+
+            return ordreActuel === "asc"
+                ? a.name.localeCompare(b.name)
+                : b.name.localeCompare(a.name);
+        }
+
+        return ordreActuel === "asc"
+            ? Number(a.id) - Number(b.id)
+            : Number(b.id) - Number(a.id);
+    });
+
+    showCreatures(resultat, ouvrirDetail);
 }
 
-async function supprimerCreature(id) {
-    const confirmation = confirm("Veux-tu vraiment supprimer cette créature ?");
+
+// ======================================
+// 6. OUVRIR LES DETAILS
+// ======================================
+
+function ouvrirDetail(creature) {
+
+    showDetail(creature, {
+
+        onEdit: modifierFormulaire,
+
+        onDelete: supprimerPokemon
+
+    });
+}
+
+
+// ======================================
+// 7. AJOUTER / MODIFIER DANS LE FORMULAIRE
+// ======================================
+
+function modifierFormulaire(creature) {
+
+    fillForm(creature);
+
+    setEditMode(creature.id);
+
+    showMessage(
+        "Modifie les informations puis clique sur Enregistrer.",
+        "info"
+    );
+}
+
+
+// ======================================
+// 8. SUPPRIMER UN POKEMON
+// ======================================
+
+async function supprimerPokemon(id) {
+
+    const confirmation = confirm(
+        "Voulez-vous vraiment supprimer ce Pokémon ?"
+    );
+
     if (!confirmation) return;
 
     try {
+
         await deleteCreature(id);
+
         closeDetail();
-        showMessage("Créature supprimée avec succès.", "success");
+
+        showMessage(
+            "Pokémon supprimé avec succès.",
+            "success"
+        );
+
         await chargerCreatures();
+
     } catch (error) {
-        console.error(error);
-        showMessage("La suppression a échoué.", "error");
+
+        console.log(error);
+
+        showMessage(
+            "Erreur lors de la suppression.",
+            "error"
+        );
     }
 }
 
-// Filtrer par type : la demande est envoyée à l'API.
+
+// ======================================
+// 9. RECHERCHE
+// ======================================
+
+searchInput.addEventListener("input", () => {
+
+    recherche = searchInput.value.trim();
+
+    afficherCreatures();
+});
+
+
+// ======================================
+// 10. FILTRE PAR TYPE
+// ======================================
+
 filterButtons.forEach((button) => {
-    button.addEventListener("click", async () => {
+
+    button.addEventListener("click", () => {
+
         typeActuel = button.dataset.type;
-        saveFilter(typeActuel);
-        await chargerCreatures();
+
+        afficherCreatures();
     });
 });
 
-// Recherche côté serveur avec ?q=
-searchInput.addEventListener("input", async () => {
-    rechercheActuelle = searchInput.value.trim();
-    await chargerCreatures();
+
+// ======================================
+// 11. TRI
+// ======================================
+
+sortSelect.addEventListener("change", () => {
+
+    const valeur = sortSelect.value;
+
+    if (valeur === "name-asc") {
+
+        triActuel = "name";
+        ordreActuel = "asc";
+
+    } else if (valeur === "name-desc") {
+
+        triActuel = "name";
+        ordreActuel = "desc";
+
+    } else {
+
+        triActuel = "id";
+        ordreActuel = "asc";
+    }
+
+    afficherCreatures();
 });
 
-// Le tri est ajouté dans le HTML avec un select id="sort".
-if (sortSelect) {
-    sortSelect.addEventListener("change", async () => {
-        const valeur = sortSelect.value;
 
-        if (valeur === "name-asc") {
-            triActuel = "name";
-            ordreActuel = "asc";
-        } else if (valeur === "name-desc") {
-            triActuel = "name";
-            ordreActuel = "desc";
-        } else {
-            triActuel = "id";
-            ordreActuel = "asc";
-        }
-
-        await chargerCreatures();
-    });
-}
-
-// Fermer la fiche détaillée.
-closeButton.addEventListener("click", closeDetail);
-
-// Garder le brouillon du formulaire dans SessionStorage.
-const brouillon = getDraft();
-if (brouillon) fillForm(brouillon);
-
-form.addEventListener("input", () => {
-    saveDraft(Object.fromEntries(new FormData(form).entries()));
-});
+// ======================================
+// 12. AJOUTER OU MODIFIER UN POKEMON
+// ======================================
 
 form.addEventListener("submit", async (event) => {
+
     event.preventDefault();
 
     const creature = getFormData();
-    const erreurs = validateCreature(creature);
 
-    if (Object.keys(erreurs).length > 0) {
-        showFormErrors(erreurs);
-        showMessage("Vérifie les champs indiqués dans le formulaire.", "error");
+    // Vérification simple
+    if (
+        !creature.name ||
+        !creature.type ||
+        !creature.level ||
+        !creature.description
+    ) {
+
+        showMessage(
+            "Veuillez remplir les champs obligatoires.",
+            "error"
+        );
+
         return;
     }
 
-    setFormSubmitting(true);
-
     try {
+
         const idModification = form.dataset.editId;
 
         if (idModification) {
+
+            // MODIFICATION
             await updateCreature(idModification, creature);
-            showMessage("Créature modifiée avec succès.", "success");
+
+            showMessage(
+                "Pokémon modifié avec succès.",
+                "success"
+            );
+
         } else {
-            // Si le numéro est vide, JSON Server crée automatiquement un id.
+
+            // AJOUT
             if (!creature.id) {
                 delete creature.id;
             }
+
             await createCreature(creature);
-            showMessage("Créature ajoutée avec succès.", "success");
+
+            showMessage(
+                "Pokémon ajouté avec succès.",
+                "success"
+            );
         }
 
+        // Vider le formulaire
         resetForm();
+
         setEditMode();
-        clearDraft();
+
+        // Actualiser les cartes
         await chargerCreatures();
+
     } catch (error) {
-        console.error(error);
-        showMessage("L'enregistrement a échoué. Vérifie JSON Server et les données.", "error");
-    } finally {
-        setFormSubmitting(false);
+
+        console.log(error);
+
+        showMessage(
+            "Une erreur est survenue.",
+            "error"
+        );
     }
 });
 
-// Au démarrage, charger les créatures depuis l'API.
+
+// ======================================
+// 13. FERMER LES DETAILS
+// ======================================
+
+closeButton.addEventListener("click", () => {
+
+    closeDetail();
+});
+
+
+// ======================================
+// 14. BOUTON RESET DU FORMULAIRE
+// ======================================
+
+form.addEventListener("reset", () => {
+
+    setEditMode();
+});
+
+
+// ======================================
+// 15. DEMARRER LE PROJET
+// ======================================
+
 chargerCreatures();

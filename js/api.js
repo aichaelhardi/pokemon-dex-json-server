@@ -1,73 +1,60 @@
 
-const API_URL = "http://localhost:3000";
+const API_URL = "http://localhost:3000/creatures";
 
-// Fonction générale pour communiquer avec JSON Server
-export async function request(method, route, body = null) {
-    const options = {
-        method,
-        headers: {
-            "Content-Type": "application/json"
-        }
-    };
-
-    if (body !== null) {
-        options.body = JSON.stringify(body);
-    }
-
-    const response = await fetch(`${API_URL}${route}`, options);
+// 1. Récupérer tous les Pokémon
+export async function getCreatures() {
+    const response = await fetch(API_URL);
 
     if (!response.ok) {
-        throw new Error(`Erreur API : ${response.status}`);
-    }
-
-    if (method === "DELETE") {
-        return true;
+        throw new Error("Erreur de chargement");
     }
 
     return await response.json();
 }
 
-// Récupérer les Pokémon avec recherche, filtre et tri
-export async function getCreatures(params = {}) {
-    const query = new URLSearchParams();
-
-    if (params.type && params.type !== "all") {
-        query.append("type", params.type);
-    }
-
-    if (params.q) {
-        query.append("q", params.q);
-    }
-
-    if (params.sort) {
-        query.append("_sort", params.sort);
-    }
-
-    if (params.order) {
-        query.append("_order", params.order);
-    }
-
-    const suffix = query.toString() ? `?${query.toString()}` : "";
-
-    return await request("GET", `/creatures${suffix}`);
-}
-
-// Récupérer un seul Pokémon
-export async function getCreature(id) {
-    return await request("GET", `/creatures/${id}`);
-}
-
-// Ajouter un Pokémon
+// 2. Ajouter un Pokémon
 export async function createCreature(creature) {
-    return await request("POST", "/creatures", creature);
+    const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(creature)
+    });
+
+    if (!response.ok) {
+        throw new Error("Erreur lors de l'ajout");
+    }
+
+    return await response.json();
 }
 
-// Modifier un Pokémon
+// 3. Modifier un Pokémon
 export async function updateCreature(id, creature) {
-    return await request("PUT", `/creatures/${id}`, creature);
+    const response = await fetch(`${API_URL}/${id}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(creature)
+    });
+
+    if (!response.ok) {
+        throw new Error("Erreur lors de la modification");
+    }
+
+    return await response.json();
 }
 
-// Supprimer un Pokémon
+// 4. Supprimer un Pokémon
 export async function deleteCreature(id) {
-    return await request("DELETE", `/creatures/${id}`);
+    const response = await fetch(`${API_URL}/${id}`, {
+        method: "DELETE"
+    });
+
+    if (!response.ok) {
+        throw new Error("Erreur lors de la suppression");
+    }
+
+    return true;
 }

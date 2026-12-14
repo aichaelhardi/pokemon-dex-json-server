@@ -1,21 +1,21 @@
-// Ce fichier s'occupe uniquement de l'affichage HTML.
+
+// ======================================
+// 1. ELEMENTS HTML
+// ======================================
 
 const grid = document.querySelector("#grid");
 const detail = document.querySelector("#detail");
 const form = document.querySelector("#creature-form");
 const message = document.querySelector("#dex-message");
 
-function creerElement(tag, texte = "", classe = "") {
-    const element = document.createElement(tag);
-    element.textContent = texte;
-    if (classe) element.className = classe;
-    return element;
-}
+
+// ======================================
+// 2. AFFICHER UN MESSAGE
+// ======================================
 
 export function showMessage(texte, type = "info") {
-    if (!message) return;
-
     message.textContent = texte;
+
     message.className = "rounded-lg p-3 text-sm";
 
     if (type === "error") {
@@ -27,82 +27,115 @@ export function showMessage(texte, type = "info") {
     }
 }
 
-export function clearMessage() {
-    if (message) message.textContent = "";
-}
 
-export function showLoading() {
-    if (!grid) return;
-    grid.replaceChildren(creerElement("p", "Chargement…", "col-span-full text-center p-6"));
-}
+// ======================================
+// 3. AFFICHER LES POKEMONS
+// ======================================
 
-export function showCreatures(creatures, onOpenDetail) {
-    if (!grid) return;
+export function showCreatures(creatures, onDetail) {
 
     grid.replaceChildren();
 
-    if (!Array.isArray(creatures) || creatures.length === 0) {
-        grid.append(creerElement("p", "Aucune créature ne correspond à votre recherche.", "col-span-full p-6 text-center"));
+    if (creatures.length === 0) {
+        grid.textContent = "Aucun Pokémon trouvé.";
         return;
     }
 
     creatures.forEach((creature) => {
-        const card = creerElement("article", "", "rounded-2xl bg-white p-4 shadow-md flex flex-col gap-3");
-        card.dataset.id = creature.id;
 
-        const number = creerElement("p", `#${creature.id}`, "text-sm text-gray-500");
+        // Créer la carte
+        const card = document.createElement("article");
+
+        card.className = "bg-white rounded-2xl p-4 shadow-md flex flex-col gap-3";
+
+        // Numéro
+        const number = document.createElement("p");
+        number.textContent = `#${creature.id}`;
+
+        // Image
         const image = document.createElement("img");
         image.src = creature.image || "./images/pikachu2.png";
-        image.alt = creature.name || "Créature";
+        image.alt = creature.name;
         image.className = "h-36 w-full object-contain";
-        image.onerror = () => {
-            image.src = "./images/pikachu2.png";
-        };
 
-        const name = creerElement("h2", creature.name || "Sans nom", "text-xl font-bold");
-        const type = creerElement("span", creature.type || "Type inconnu", "rounded-full bg-gray-100 px-3 py-1 text-sm self-start");
-        const button = creerElement("button", "Voir le détail", "btn-primary mt-auto");
-        button.type = "button";
-        button.addEventListener("click", () => onOpenDetail(creature.id));
+        // Nom
+        const name = document.createElement("h2");
+        name.textContent = creature.name;
+        name.className = "text-xl font-bold";
 
+        // Type
+        const type = document.createElement("p");
+        type.textContent = creature.type;
+        type.className = "bg-gray-100 rounded-full p-2";
+
+        // Bouton détail
+        const button = document.createElement("button");
+        button.textContent = "Voir le détail";
+        button.className = "btn-primary";
+
+        button.addEventListener("click", () => {
+            onDetail(creature);
+        });
+
+        // Ajouter les éléments dans la carte
         card.append(number, image, name, type, button);
+
+        // Ajouter la carte dans la grille
         grid.append(card);
     });
 }
 
+
+// ======================================
+// 4. AFFICHER LES DETAILS
+// ======================================
+
 export function showDetail(creature, actions) {
-    if (!detail) return;
 
     detail.classList.remove("hidden");
 
     document.querySelector("#detail-id").textContent = `#${creature.id}`;
-    document.querySelector("#detail-name").textContent = creature.name || "";
-    document.querySelector("#detail-type").textContent = creature.type || "";
-    document.querySelector("#detail-description").textContent = creature.description || "Aucune description.";
-    document.querySelector("#detail-level").textContent = `Niveau : ${creature.level || "Non précisé"}`;
+
+    document.querySelector("#detail-name").textContent = creature.name;
+
+    document.querySelector("#detail-type").textContent = creature.type;
+
+    document.querySelector("#detail-description").textContent =
+        creature.description || "Aucune description.";
+
+    document.querySelector("#detail-level").textContent =
+        `Niveau : ${creature.level || "Non précisé"}`;
 
     const image = document.querySelector("#detail-image");
-    image.src = creature.image || "./images/pikachu2.png";
-    image.alt = creature.name || "Créature";
 
-    // Les trois statistiques sont affichées dans les lignes déjà présentes.
-    const lignes = detail.querySelectorAll(".grid.grid-cols-\\[80px_1fr_40px\\]");
-    const valeurs = [
-        ["PV", creature.stat1],
-        ["Attaque", creature.stat2],
-        ["Défense", creature.stat3]
+    image.src = creature.image || "./images/pikachu2.png";
+    image.alt = creature.name;
+
+    // Afficher les statistiques
+    const statistiques = [
+        { id: "detail-hp", value: creature.stat1 },
+        { id: "detail-attack", value: creature.stat2 },
+        { id: "detail-defence", value: creature.stat3 }
     ];
 
-    lignes.forEach((ligne, index) => {
-        if (!valeurs[index]) return;
-        const cellules = ligne.children;
-        cellules[0].textContent = valeurs[index][0];
-        cellules[2].textContent = valeurs[index][1] ?? "—";
-        const barre = cellules[1].querySelector("span");
-        if (barre) barre.style.width = `${Math.min(Number(valeurs[index][1]) || 0, 255) / 255 * 100}%`;
+    statistiques.forEach((stat) => {
+
+        const element = document.querySelector(`#${stat.id}`);
+
+        element.parentElement.children[2].textContent =
+            stat.value ?? "—";
+
+        const barre = element.parentElement.children[1].querySelector("span");
+
+        if (barre) {
+            barre.style.width =
+                `${Math.min(Number(stat.value) || 0, 255) / 255 * 100}%`;
+        }
     });
 
+    // Bouton modifier
     let actionsBox = document.querySelector("#detail-actions");
+
     if (!actionsBox) {
         actionsBox = document.createElement("div");
         actionsBox.id = "detail-actions";
@@ -112,84 +145,111 @@ export function showDetail(creature, actions) {
 
     actionsBox.replaceChildren();
 
-    const editButton = creerElement("button", "Modifier", "btn-primary");
-    editButton.type = "button";
-    editButton.addEventListener("click", () => actions.onEdit(creature));
+    const editButton = document.createElement("button");
+    editButton.textContent = "Modifier";
+    editButton.className = "btn-primary";
 
-    const deleteButton = creerElement("button", "Supprimer", "btn-outline");
-    deleteButton.type = "button";
-    deleteButton.addEventListener("click", () => actions.onDelete(creature.id));
+    editButton.addEventListener("click", () => {
+        actions.onEdit(creature);
+    });
+
+    // Bouton supprimer
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Supprimer";
+    deleteButton.className = "btn-outline";
+
+    deleteButton.addEventListener("click", () => {
+        actions.onDelete(creature.id);
+    });
 
     actionsBox.append(editButton, deleteButton);
 }
 
+
+// ======================================
+// 5. FERMER LES DETAILS
+// ======================================
+
 export function closeDetail() {
-    if (detail) detail.classList.add("hidden");
+    detail.classList.add("hidden");
 }
 
+
+// ======================================
+// 6. RECUPERER LES DONNEES DU FORMULAIRE
+// ======================================
+
 export function getFormData() {
-    const data = Object.fromEntries(new FormData(form).entries());
+
+    const data = new FormData(form);
 
     return {
-        ...data,
-        id: data.id.trim(),
-        name: data.name.trim(),
-        type: data.type,
-        level: data.level.trim(),
-        stat1: Number(data.stat1),
-        stat2: Number(data.stat2),
-        stat3: Number(data.stat3),
-        image: data.image.trim(),
-        description: data.description.trim()
+        id: data.get("id").trim(),
+        name: data.get("name").trim(),
+        type: data.get("type"),
+        level: data.get("level").trim(),
+        stat1: Number(data.get("stat1")),
+        stat2: Number(data.get("stat2")),
+        stat3: Number(data.get("stat3")),
+        image: data.get("image").trim(),
+        description: data.get("description").trim()
     };
 }
 
+
+// ======================================
+// 7. REMPLIR LE FORMULAIRE POUR MODIFIER
+// ======================================
+
 export function fillForm(creature) {
+
     Object.keys(creature).forEach((key) => {
+
         const input = form.elements.namedItem(key);
-        if (input) input.value = creature[key] ?? "";
+
+        if (input) {
+            input.value = creature[key] ?? "";
+        }
     });
-    form.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    form.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
 }
+
+
+// ======================================
+// 8. VIDER LE FORMULAIRE
+// ======================================
 
 export function resetForm() {
+
     form.reset();
-    clearFormErrors();
-    const submitButton = form.querySelector('[type="submit"]');
-    submitButton.textContent = "Ajouter la créature";
+
+    form.querySelector('[type="submit"]').textContent =
+        "Ajouter la créature";
 }
 
-export function showFormErrors(errors) {
-    clearFormErrors();
 
-    Object.entries(errors).forEach(([champ, texte]) => {
-        const input = form.elements.namedItem(champ);
-        if (!input) return;
-
-        const label = input.closest("label");
-        const errorElement = label?.querySelector(".error-message");
-        if (errorElement) errorElement.textContent = texte;
-    });
-}
-
-export function clearFormErrors() {
-    form.querySelectorAll(".error-message").forEach((element) => {
-        element.textContent = "";
-    });
-}
-
-export function setFormSubmitting(isSubmitting) {
-    const button = form.querySelector('[type="submit"]');
-    button.disabled = isSubmitting;
-    button.textContent = isSubmitting ? "Envoi…" : (form.dataset.editId ? "Enregistrer les modifications" : "Ajouter la créature");
-}
+// ======================================
+// 9. MODE MODIFICATION
+// ======================================
 
 export function setEditMode(id = "") {
+
     if (id) {
+
         form.dataset.editId = id;
-        form.querySelector('[type="submit"]').textContent = "Enregistrer les modifications";
+
+        form.querySelector('[type="submit"]').textContent =
+            "Enregistrer les modifications";
+
     } else {
+
         delete form.dataset.editId;
-        form.querySelector('[type="submit"]').textContent = "Ajouter la créature";
+
+        form.querySelector('[type="submit"]').textContent =
+            "Ajouter la créature";
     }
 }
