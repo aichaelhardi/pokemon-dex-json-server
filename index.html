@@ -40,6 +40,15 @@
       Rechercher par nom
       <input id="search" type="search" placeholder="Recherche par nom..." class="field font-normal border rounded-lg p-2">
     </label>
+
+    <label class="flex flex-col gap-1 text-sm font-bold">
+      Trier par
+      <select id="sort" class="field rounded-lg border p-2 font-normal">
+        <option value="id">Numéro</option>
+        <option value="name-asc">Nom A → Z</option>
+        <option value="name-desc">Nom Z → A</option>
+      </select>
+    </label>
   </div>
 
   <!-- Boutons de filtres (Chips) avec une vraie forme -->
@@ -94,14 +103,12 @@
         Normal
     </button>
 
-    
-
-
-   
-
 </div>
 
 </section>
+
+<p id="dex-message" class="text-sm" aria-live="polite"></p>
+
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-8 lg:items-start">
     
       <!-- ===================== GRILLE DES CRÉATURES ===================== -->
@@ -223,7 +230,7 @@
 
 
 
-  <script type="module" src="./js/main.js" ></script>
+  <script type="module" src="./js/main.js"></script>
   
   
 </body>
