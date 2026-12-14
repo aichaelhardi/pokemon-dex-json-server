@@ -1,17 +1,12 @@
 
-// ======================================
-// 1. ELEMENTS HTML
-// ======================================
+//html elem
 
 const grid = document.querySelector("#grid");
 const detail = document.querySelector("#detail");
 const form = document.querySelector("#creature-form");
 const message = document.querySelector("#dex-message");
 
-
-// ======================================
-// 2. AFFICHER UN MESSAGE
-// ======================================
+// affiche msg si type n exxiste pas
 
 export function showMessage(texte, type = "info") {
 
@@ -34,9 +29,7 @@ export function showMessage(texte, type = "info") {
 }
 
 
-// ======================================
-// 3. AFFICHER LES POKEMONS
-// ======================================
+// afficher pokemon
 
 export function showCreatures(creatures, onDetail) {
 
@@ -51,37 +44,36 @@ export function showCreatures(creatures, onDetail) {
 
     creatures.forEach((creature) => {
 
-        // Créer la carte
+
         const card = document.createElement("article");
 
         card.className =
             "bg-white rounded-2xl p-4 shadow-md flex flex-col gap-3";
 
-        // Numéro
+
         const number = document.createElement("p");
 
         number.textContent = `#${creature.id}`;
 
-        // Image
+
         const image = document.createElement("img");
 
         image.src = creature.image || "./images/pikachu2.png";
         image.alt = creature.name;
         image.className = "h-36 w-full object-contain";
 
-        // Nom
+
         const name = document.createElement("h2");
 
         name.textContent = creature.name;
         name.className = "text-xl font-bold";
 
-        // Type
         const type = document.createElement("p");
 
         type.textContent = creature.type;
         type.className = "bg-gray-100 rounded-full p-2";
 
-        // Bouton détail
+
         const button = document.createElement("button");
 
         button.textContent = "Voir le détail";
@@ -93,50 +85,47 @@ export function showCreatures(creatures, onDetail) {
 
         });
 
-        // Ajouter les éléments dans la carte
+
         card.append(number, image, name, type, button);
 
-        // Ajouter la carte dans la grille
         grid.append(card);
     });
 }
 
 
-// ======================================
-// 4. AFFICHER LES DETAILS
-// ======================================
+// affiche details
 
 export function showDetail(creature, actions) {
 
     detail.classList.remove("hidden");
 
-    // Numéro
+
     document.querySelector("#detail-id").textContent =
         `#${creature.id}`;
 
-    // Nom
+
     document.querySelector("#detail-name").textContent =
         creature.name;
 
-    // Type
+
     document.querySelector("#detail-type").textContent =
         creature.type;
 
-    // Description
+
     document.querySelector("#detail-description").textContent =
         creature.description || "Aucune description.";
 
-    // Niveau
+
     document.querySelector("#detail-level").textContent =
         `Niveau : ${creature.level || "Non précisé"}`;
 
-    // Image
+
     const image = document.querySelector("#detail-image");
 
     image.src = creature.image || "./images/pikachu2.png";
     image.alt = creature.name;
 
-    // Statistiques
+
     const statistiques = [
         { id: "detail-hp", value: creature.stat1 },
         { id: "detail-attack", value: creature.stat2 },
@@ -163,7 +152,10 @@ export function showDetail(creature, actions) {
         }
     });
 
-    // Conteneur des boutons
+
+
+    // Boutons modifier et supprimer
+
     let actionsBox = document.querySelector("#detail-actions");
 
     if (!actionsBox) {
@@ -185,9 +177,7 @@ export function showDetail(creature, actions) {
     editButton.className = "btn-primary";
 
     editButton.addEventListener("click", () => {
-
         actions.onEdit(creature);
-
     });
 
     // Bouton supprimer
@@ -196,19 +186,18 @@ export function showDetail(creature, actions) {
     deleteButton.textContent = "Supprimer";
     deleteButton.className = "btn-outline";
 
+
+
+
     deleteButton.addEventListener("click", () => {
-
         actions.onDelete(creature.id);
-
     });
 
     actionsBox.append(editButton, deleteButton);
 }
 
 
-// ======================================
-// 5. FERMER LES DETAILS
-// ======================================
+
 
 export function closeDetail() {
 
@@ -216,10 +205,7 @@ export function closeDetail() {
 }
 
 
-// ======================================
-// 6. AFFICHER LES ERREURS DU FORMULAIRE
-// ======================================
-
+// afficher erreur formulaire
 export function showFormErrors(erreurs) {
 
     // Supprimer les anciennes erreurs
@@ -229,14 +215,14 @@ export function showFormErrors(erreurs) {
 
     });
 
-    // Parcourir les erreurs
+
     Object.keys(erreurs).forEach((champ) => {
 
         const input = form.elements.namedItem(champ);
 
         if (!input) return;
 
-        // Créer le message d'erreur
+
         const erreur = document.createElement("p");
 
         erreur.textContent = erreurs[champ];
@@ -245,15 +231,11 @@ export function showFormErrors(erreurs) {
 
         erreur.dataset.errorFor = champ;
 
-        // Afficher l'erreur sous le champ
         input.insertAdjacentElement("afterend", erreur);
     });
 }
 
 
-// ======================================
-// 7. RECUPERER LES DONNEES DU FORMULAIRE
-// ======================================
 
 export function getFormData() {
 
@@ -282,9 +264,7 @@ export function getFormData() {
 }
 
 
-// ======================================
-// 8. REMPLIR LE FORMULAIRE POUR MODIFIER
-// ======================================
+// modification pokemon
 
 export function fillForm(creature) {
 
@@ -298,19 +278,11 @@ export function fillForm(creature) {
         }
     });
 
-    form.scrollIntoView({
 
-        behavior: "smooth",
-
-        block: "start"
-
-    });
 }
 
 
-// ======================================
-// 9. VIDER LE FORMULAIRE
-// ======================================
+// vide formulaire
 
 export function resetForm() {
 
@@ -328,9 +300,7 @@ export function resetForm() {
 }
 
 
-// ======================================
-// 10. MODE MODIFICATION
-// ======================================
+
 
 export function setEditMode(id = "") {
 

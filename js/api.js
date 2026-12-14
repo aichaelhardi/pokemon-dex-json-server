@@ -1,7 +1,7 @@
 
 const API_URL = "http://localhost:3000";
 
-// 1. Fonction principale pour communiquer avec l'API
+// communiquer avec api
 export async function request(method, route, body = null) {
 
     const options = {
@@ -11,19 +11,19 @@ export async function request(method, route, body = null) {
         }
     };
 
-    // Ajouter le body seulement si nécessaire
+   
     if (body !== null) {
         options.body = JSON.stringify(body);
     }
 
     const response = await fetch(`${API_URL}${route}`, options);
 
-    // Vérifier si la réponse est correcte
+    
     if (!response.ok) {
         throw new Error("Une erreur est survenue avec l'API");
     }
 
-    // DELETE ne retourne pas de données
+    
     if (method === "DELETE") {
         return true;
     }
@@ -32,7 +32,7 @@ export async function request(method, route, body = null) {
 }
 
 
-// 2. Récupérer les Pokémon avec recherche, filtre et tri
+// recherche, filtre et tri des pokemons
 export async function getCreatures(params = {}) {
 
     const searchParams = new URLSearchParams();
@@ -63,25 +63,32 @@ export async function getCreatures(params = {}) {
 }
 
 
-// 3. Récupérer un seul Pokémon par son ID
+//  Récupérer  Pokemon par son ID
 export async function getCreature(id) {
     return await request("GET", `/creatures/${id}`);
 }
 
 
-// 4. Ajouter un Pokémon
+//  Ajouter Pokémon
 export async function createCreature(creature) {
     return await request("POST", "/creatures", creature);
 }
 
 
-// 5. Modifier un Pokémon
+// Modifier Pokémon
 export async function updateCreature(id, creature) {
-    return await request("PUT", `/creatures/${id}`, creature);
+
+    const idEncode = encodeURIComponent(id);
+
+    return await request("PUT", `/creatures/${idEncode}`, creature);
 }
 
 
-// 6. Supprimer un Pokémon
+// Supprimer Pokémon
 export async function deleteCreature(id) {
-    return await request("DELETE", `/creatures/${id}`);
+
+    const idEncode = encodeURIComponent(id);
+
+    return await request("DELETE", `/creatures/${idEncode}`);
 }
+

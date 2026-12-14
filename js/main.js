@@ -1,7 +1,4 @@
-
-// ======================================
-// 1. IMPORTER LES FONCTIONS
-// ======================================
+// import function
 
 import {
     getCreatures,
@@ -22,9 +19,7 @@ import {
 } from "./ui.js";
 
 
-// ======================================
-// 2. ELEMENTS HTML
-// ======================================
+// html elem
 
 const form = document.querySelector("#creature-form");
 
@@ -39,9 +34,7 @@ const sortSelect = document.querySelector("#sort");
 const closeButton = document.querySelector("#closeDetail");
 
 
-// ======================================
-// 3. VARIABLES
-// ======================================
+
 
 let creatures = [];
 
@@ -54,9 +47,7 @@ let triActuel = "id";
 let ordreActuel = "asc";
 
 
-// ======================================
-// 4. CHARGER LES POKEMONS
-// ======================================
+// afficher pokemon
 
 async function chargerCreatures() {
 
@@ -78,15 +69,13 @@ async function chargerCreatures() {
 }
 
 
-// ======================================
-// 5. AFFICHER AVEC RECHERCHE ET FILTRE
-// ======================================
+
 
 function afficherCreatures() {
 
     let resultat = [...creatures];
 
-    // Recherche par nom
+   
     if (recherche !== "") {
 
         resultat = resultat.filter((pokemon) =>
@@ -94,7 +83,7 @@ function afficherCreatures() {
         );
     }
 
-    // Filtrer par type
+  
     if (typeActuel !== "all") {
 
         resultat = resultat.filter((pokemon) =>
@@ -102,7 +91,7 @@ function afficherCreatures() {
         );
     }
 
-    // Trier les Pokémon
+   
     resultat.sort((a, b) => {
 
         if (triActuel === "name") {
@@ -121,9 +110,7 @@ function afficherCreatures() {
 }
 
 
-// ======================================
-// 6. OUVRIR LES DETAILS
-// ======================================
+
 
 function ouvrirDetail(creature) {
 
@@ -137,26 +124,40 @@ function ouvrirDetail(creature) {
 }
 
 
-// ======================================
-// 7. AJOUTER / MODIFIER DANS LE FORMULAIRE
-// ======================================
+
+
 
 function modifierFormulaire(creature) {
+
+    const confirmation = confirm(
+        `Voulez-vous vraiment modifier ${creature.name} ?`
+    );
+
+    if (!confirmation) return;
 
     fillForm(creature);
 
     setEditMode(creature.id);
 
+    closeDetail();
+
     showMessage(
-        "Modifie les informations puis clique sur Enregistrer.",
+        "Modifiez les informations puis cliquez sur Enregistrer.",
         "info"
     );
+
+    form.scrollIntoView({
+        behavior: "smooth"
+    });
 }
 
 
-// ======================================
-// 8. SUPPRIMER UN POKEMON
-// ======================================
+
+
+// supprime pokemon
+
+
+
 
 async function supprimerPokemon(id) {
 
@@ -181,7 +182,7 @@ async function supprimerPokemon(id) {
 
     } catch (error) {
 
-        console.log(error);
+        console.error(error);
 
         showMessage(
             "Erreur lors de la suppression.",
@@ -191,9 +192,7 @@ async function supprimerPokemon(id) {
 }
 
 
-// ======================================
-// 9. RECHERCHE
-// ======================================
+//search pokemon
 
 searchInput.addEventListener("input", () => {
 
@@ -202,11 +201,7 @@ searchInput.addEventListener("input", () => {
     afficherCreatures();
 });
 
-
-// ======================================
-// 10. FILTRE PAR TYPE
-// ======================================
-
+// filter pokemon
 filterButtons.forEach((button) => {
 
     button.addEventListener("click", () => {
@@ -218,10 +213,7 @@ filterButtons.forEach((button) => {
 });
 
 
-// ======================================
-// 11. TRI
-// ======================================
-
+//tri
 sortSelect.addEventListener("change", () => {
 
     const valeur = sortSelect.value;
@@ -246,9 +238,7 @@ sortSelect.addEventListener("change", () => {
 });
 
 
-// ======================================
-// 12. AJOUTER OU MODIFIER UN POKEMON
-// ======================================
+// ajout pokemon
 
 form.addEventListener("submit", async (event) => {
 
@@ -301,12 +291,12 @@ form.addEventListener("submit", async (event) => {
             );
         }
 
-        // Vider le formulaire
+      
         resetForm();
 
         setEditMode();
 
-        // Actualiser les cartes
+      
         await chargerCreatures();
 
     } catch (error) {
@@ -321,9 +311,7 @@ form.addEventListener("submit", async (event) => {
 });
 
 
-// ======================================
-// 13. FERMER LES DETAILS
-// ======================================
+// close detail
 
 closeButton.addEventListener("click", () => {
 
@@ -331,9 +319,7 @@ closeButton.addEventListener("click", () => {
 });
 
 
-// ======================================
-// 14. BOUTON RESET DU FORMULAIRE
-// ======================================
+
 
 form.addEventListener("reset", () => {
 
@@ -341,8 +327,5 @@ form.addEventListener("reset", () => {
 });
 
 
-// ======================================
-// 15. DEMARRER LE PROJET
-// ======================================
 
 chargerCreatures();
